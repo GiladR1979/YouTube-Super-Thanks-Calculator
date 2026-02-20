@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Thanks Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1015;
+            --surface: #1a1b23;
+            --surface-hover: #22232c;
+            --accent: #ff4b4b;
+            --accent-glow: rgba(255, 75, 75, 0.4);
+            --text: #ffffff;
+            --text-secondary: #9496a8;
+            --border: #2d2e3a;
+            --success: #00e676;
+            --glass: rgba(26, 27, 35, 0.7);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: radial-gradient(circle at 50% 0%, var(--surface) 0%, var(--bg) 70%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 8px;
+        }
+
+        .input-group {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            gap: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+
+        input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            color: var(--text);
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--text-secondary);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px var(--accent-glow);
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: var(--surface);
+            color: var(--text-secondary);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .proxy-unlock {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(255, 75, 75, 0.1);
+            border: 1px dashed var(--accent);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .proxy-unlock span {
+            font-size: 0.95rem;
+            color: #ffb4b4;
+        }
+
+        .proxy-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            box-shadow: none;
+        }
+
+        .proxy-btn:hover {
+            background: rgba(255, 75, 75, 0.2);
+            box-shadow: none;
+        }
+
+        /* Progress Area */
+        .progress-container {
+            display: none;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .progress-status {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar-track {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #ff8f8f);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Results Area */
+        .results-container {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .list-window {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Scrollbar */
+        .list-window::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .list-window::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .list-window::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .list-window::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        .donation-item {
+            display: grid;
+            grid-template-columns: 2fr 3fr 2fr 2fr;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .donation-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .donation-header {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+        }
+
+        .item-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .item-orig {
+            color: var(--text-secondary);
+        }
+
+        .item-usd {
+            color: var(--success);
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .total-card {
+            background: linear-gradient(135deg, var(--surface), var(--bg));
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 12px 40px rgba(255, 75, 75, 0.15);
+        }
+
+        .total-label {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .total-amount {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--success);
+            text-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+            margin: 0;
+            line-height: 1;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                padding: 16px;
+            }
+
+            .donation-item,
+            .donation-header {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .item-orig,
+            .item-usd {
+                text-align: left;
+            }
+
+            .total-card {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .total-amount {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Super Thanks Calculator</h1>
+            <p class="subtitle">Extract inside-video donations and convert them instantly to USD.</p>
+        </header>
+
+        <div class="proxy-unlock">
+            <span><strong>First Time Setup:</strong> Browsers block background YouTube data. Please click to unlock our
+                secure proxy for your current session.</span>
+            <button class="proxy-btn" onclick="window.open('https://cors-anywhere.herokuapp.com/corsdemo', '_blank')">1.
+                Unlock Proxy</button>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="yt-url" placeholder="Paste YouTube Video URL (e.g. https://youtube.com/watch?v=...)">
+            <button id="calc-btn" onclick="startAnalysis()">2. Analyze</button>
+        </div>
+
+        <div class="progress-container" id="progress-card">
+            <div class="progress-header">
+                <span>Analyzing Comments...</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-status" id="progress-text">Fetching live exchange rates...</div>
+        </div>
+
+        <div class="results-container" id="results-card">
+            <div class="total-card">
+                <div class="total-label">Final Sum USD</div>
+                <div class="total-amount" id="final-total">$0.00</div>
+            </div>
+
+            <div class="list-window" id="list-window">
+                <div class="donation-item donation-header">
+                    <div>Date</div>
+                    <div>Donator</div>
+                    <div>Original</div>
+                    <div style="text-align:right">USD</div>
+                </div>
+                <div id="donations-list">
+                    <!-- Items inject here -->
+                </div>
+                <div class="empty-state" id="empty-state">
+                    No Super Thanks donations found on this video.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let liveRates = {};
+        let isAnalyzing = false;
+
+        // ISO codes mapping for major symbols
+        const symToCode = {
+            '$': 'USD', 'USD': 'USD', 'US$': 'USD', 'A$': 'AUD',
+            'CA$': 'CAD', 'C$': 'CAD', '€': 'EUR', '£': 'GBP',
+            'MX$': 'MXN', 'CLP': 'CLP', '₪': 'ILS', 'R$': 'BRL',
+            '¥': 'JPY', 'NOK': 'NOK', 'SEK': 'SEK', 'DKK': 'DKK',
+            'NZ$': 'NZD', '₹': 'INR', 'TRY': 'TRY', 'COP': 'COP',
+            'CZK': 'CZK', 'PEN': 'PEN', 'CHF': 'CHF',
+            'MYR': 'MYR', 'RM': 'MYR', 'PHP': 'PHP', '₱': 'PHP',
+            'SGD': 'SGD', 'S$': 'SGD', 'HKD': 'HKD', 'HK$': 'HKD',
+            'TWD': 'TWD', 'NT$': 'TWD', 'ARS': 'ARS', 'VND': 'VND',
+            '₫': 'VND', 'THB': 'THB', '฿': 'THB', 'IDR': 'IDR',
+            'Rp': 'IDR', 'PLN': 'PLN', 'zł': 'PLN', 'HUF': 'HUF',
+            'Ft': 'HUF', 'BGN': 'BGN', 'RON': 'RON', 'lei': 'RON',
+            'ZAR': 'ZAR'
+        };
+
+        // Auto-fetch exchange rates on load
+        fetch('https://open.er-api.com/v6/latest/USD')
+            .then(res => res.json())
+            .then(data => { liveRates = data.rates; })
+            .catch(err => console.error('Error fetching rates:', err));
+
+        function parseAmount(paidStr) {
+            paidStr = paidStr.replace(/\u00A0/g, ' '); // Handle non-breaking spaces
+            const match = paidStr.match(/([^\d.,]+)([\d.,]+)/);
+            if (!match) return { currency: 'UNKNOWN', val: 0.0 };
+
+            const currency = match[1].trim();
+            const val = parseFloat(match[2].replace(/,/g, '')) || 0;
+            return { currency, val };
+        }
+
+        function convertToUsd(currency, val) {
+            const isoCode = symToCode[currency];
+            if (!isoCode || !liveRates[isoCode]) return val; // fallback
+            return val / liveRates[isoCode];
+        }
+
+        async function startAnalysis() {
+            if (isAnalyzing) return;
+
+            const urlInput = document.getElementById('yt-url').value;
+            const videoIdMatch = urlInput.match(/(?:v=|\/)([0-9A-Za-z_-]{11}).*/);
+            if (!videoIdMatch) {
+                alert('Please enter a valid YouTube Video URL');
+                return;
+            }
+            const videoId = videoIdMatch[1];
+
+            // UI Prep
+            isAnalyzing = true;
+            document.getElementById('calc-btn').disabled = true;
+            document.getElementById('calc-btn').innerText = 'Analyzing...';
+
+            document.getElementById('progress-card').style.display = 'flex';
+            document.getElementById('results-card').style.display = 'none';
+            document.getElementById('donations-list').innerHTML = '';
+            document.getElementById('progress-percent').innerText = '0%';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-text').innerText = 'Preparing to scrape YouTube data...';
+
+            try {
+                // Helper to search JSON for specific keys deeply
+                function searchDictAll(obj, keyToFind) {
+                    let results = [];
+                    function search(o) {
+                        if (typeof o !== 'object' || o === null) return;
+                        if (Array.isArray(o)) {
+                            for (let item of o) search(item);
+                        } else {
+                            for (let k in o) {
+                                if (k === keyToFind) {
+                                    results.push(o[k]);
+                                }
+                                search(o[k]);
+                            }
+                        }
+                    }
+                    search(obj);
+                    return results;
+                }
+
+                function searchDict(obj, keyToFind) {
+                    const r = searchDictAll(obj, keyToFind);
+                    return r.length > 0 ? r[0] : null;
+                }
+
+                updateProgress(10, 'Step 1/3: Fetching Initial Access Tokens...');
+                const targetUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
+                // We use cors-anywhere to securely proxy the requests and bypass CORS limitations
+                const proxyBase = 'https://cors-anywhere.herokuapp.com/';
+
+                const rawResponse = await fetch(proxyBase + targetUrl, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!rawResponse.ok) {
+                    if (rawResponse.status === 403) throw new Error("Proxy Access Denied. Please click the 'Unlock Proxy' button above first.");
+                    throw new Error(`Proxy error: ${rawResponse.status}`);
+                }
+
+                const html = await rawResponse.text();
+
+                updateProgress(30, 'Step 2/3: Bootstrapping InnerTube Credentials...');
+
+                // Extract API Key
+                const ytcfgMatch = html.match(/ytcfg\.set\s*\(\s*(\{.+?\})\s*\)\s*;/);
+                if (!ytcfgMatch) throw new Error("Could not find YouTube Config (ytcfg)");
+                const ytcfg = JSON.parse(ytcfgMatch[1]);
+                const apiKey = ytcfg.INNERTUBE_API_KEY;
+
+                // Extract Initial Data securely
+                let initialDataStr = '';
+                const mIdx = html.indexOf('var ytInitialData = {');
+                if (mIdx !== -1) {
+                    const jStart = html.substring(mIdx + 20);
+                    const jEnd = jStart.indexOf('};</scr' + 'ipt>');
+                    initialDataStr = jStart.substring(0, jEnd + 1);
+                } else {
+                    const m2 = html.indexOf('window["ytInitialData"] = {');
+                    if (m2 !== -1) {
+                        const jStart = html.substring(m2 + 26);
+                        const jEnd = jStart.indexOf('};</scr' + 'ipt>');
+                        initialDataStr = jStart.substring(0, jEnd + 1);
+                    } else {
+                        throw new Error("Could not find YouTube Initial Data");
+                    }
+                }
+                let currentData = JSON.parse(initialDataStr);
+
+                let donations = [];
+                let totalUsd = 0;
+                let pagesProcessed = 0;
+
+                // Helper to parse Super Thanks safely from precise API inner JSON
+                function extractThanksFromData(dataBlock) {
+                    const surfacePayloads = searchDictAll(dataBlock, 'commentSurfaceEntityPayload');
+                    const payments = {}; // surfaceKey -> amount string
+
+                    for (let payload of surfacePayloads) {
+                        const chipPayloads = searchDictAll(payload, 'pdgCommentChipRenderer');
+                        for (let chip of chipPayloads) {
+                            const simpleText = searchDict(chip, 'simpleText');
+                            if (simpleText) {
+                                payments[payload.key] = simpleText;
+                            }
+                        }
+                    }
+
+                    if (Object.keys(payments).length > 0) {
+                        // Map payload keys to comment IDs
+                        const viewModels = searchDictAll(dataBlock, 'commentViewModel');
+                        const surfaceKeys = {}; // surfaceKey -> commentId
+                        for (let vm of viewModels) {
+                            if (vm.commentSurfaceKey) {
+                                surfaceKeys[vm.commentSurfaceKey] = vm.commentId;
+                            }
+                        }
+
+                        // Relink payments to comment ID
+                        const paymentsByCid = {};
+                        for (let key in payments) {
+                            if (surfaceKeys[key]) {
+                                paymentsByCid[surfaceKeys[key]] = payments[key];
+                            }
+                        }
+
+                        // Find authors and times
+                        const commentPayloads = searchDictAll(dataBlock, 'commentEntityPayload');
+                        for (let comment of commentPayloads) {
+                            const props = comment.properties;
+                            if (!props) continue;
+                            const cid = props.commentId;
+                            if (paymentsByCid[cid]) {
+                                const paidStr = paymentsByCid[cid];
+                                const author = comment.author?.displayName || 'Unknown User';
+                                const timeText = props.publishedTime || '';
+
+                                const { currency, val } = parseAmount(paidStr);
+                                const usd = convertToUsd(currency, val);
+
+                                donations.push({ dt: timeText, author: author, orig: paidStr, usd: usd });
+                                totalUsd += usd;
+                            }
+                        }
+                    }
+                }
+
+                // Initial extraction (might occasionally be present on first load depending on AB testing)
+                extractThanksFromData(currentData);
+
+                // Find Initial Continuation Token
+                let token = null;
+                const subMenuItems = searchDict(currentData, 'subMenuItems');
+                if (subMenuItems && subMenuItems.length > 1) {
+                    // Index 1 is 'Newest First', which is strictly required to fetch ALL donations.
+                    // Index 0 ('Top Comments') hides hundreds of lower-engagement Super Thanks.
+                    token = subMenuItems[1].serviceEndpoint?.continuationCommand?.token;
+                } else if (subMenuItems && subMenuItems.length > 0) {
+                    token = subMenuItems[0].serviceEndpoint?.continuationCommand?.token;
+                } else {
+                    const cont = searchDict(currentData, 'continuationEndpoint');
+                    token = cont?.continuationCommand?.token;
+                }
+
+                const apiUrl = `https://www.youtube.com/youtubei/v1/next?key=${apiKey}`;
+
+                // Fetch loop
+                while (token) {
+                    pagesProcessed++;
+                    // Cap at ~90% for loop progress
+                    const prog = Math.min(30 + (pagesProcessed * 5), 85);
+                    updateProgress(prog, `Step 3/3: Scrolling Comments (Page ${pagesProcessed})...`);
+
+                    const payload = {
+                        context: ytcfg.INNERTUBE_CONTEXT,
+                        continuation: token
+                    };
+
+                    const response = await fetch('https://corsproxy.io/?' + encodeURIComponent(apiUrl), {
+                        method: 'POST',
+                        body: JSON.stringify(payload),
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Goog-Visitor-Id': ytcfg.INNERTUBE_CONTEXT.client.visitorData
+                        }
+                    });
+
+                    if (!response.ok) break;
+
+                    currentData = await response.json();
+
+                    // Stop if error returned from server
+                    const errorMsg = searchDict(currentData, 'externalErrorMessage');
+                    if (errorMsg) break;
+
+                    // Extract Super Thanks from this page
+                    extractThanksFromData(currentData);
+
+                    // Find Next Token
+                    token = null;
+                    const cItemsAll = searchDictAll(currentData, 'continuationItems');
+                    for (let cItems of cItemsAll) {
+                        if (cItems && Array.isArray(cItems)) {
+                            for (let item of cItems) {
+                                if (item.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token) {
+                                    token = item.continuationItemRenderer.continuationEndpoint.continuationCommand.token;
+                                    break;
+                                }
+                            }
+                        }
+                        if (token) break;
+                    }
+
+                    // Artificial delay to prevent aggressive rate limiting
+                    await new Promise(r => setTimeout(r, 500));
+                }
+
+                updateProgress(90, `Calculating exact total for ${donations.length} distinct donations...`);
+
+                renderResults(donations, totalUsd);
+
+            } catch (error) {
+                console.error(error);
+                alert('Error analyzing video: ' + error.message + '\n\nNote: Public CORS proxies sometimes fail or load partial pages. Try again in a few moments, or check browser console.');
+            } finally {
+                isAnalyzing = false;
+                document.getElementById('calc-btn').disabled = false;
+                document.getElementById('calc-btn').innerText = 'Analyze';
+                document.getElementById('progress-card').style.display = 'none';
+            }
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = text;
+        }
+
+        function renderResults(donations, totalUsd) {
+            document.getElementById('results-card').style.display = 'flex';
+            document.getElementById('final-total').innerText = `$${totalUsd.toFixed(2)}`;
+
+            const listDiv = document.getElementById('donations-list');
+            listDiv.innerHTML = '';
+
+            if (donations.length === 0) {
+                document.getElementById('empty-state').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('empty-state').style.display = 'none';
+
+            donations.forEach(d => {
+                const row = document.createElement('div');
+                row.className = 'donation-item';
+                row.innerHTML = `
+    <div class="item-date">${d.dt}</div>
+    <div class="item-name">${d.author}</div>
+    <div class="item-orig">${d.orig}</div>
+    <div class="item-usd">$${d.usd.toFixed(2)}</div>
+    `;
+                listDiv.appendChild(row);
+            });
+        }
+    </script>
+</body>
+
+</html>
